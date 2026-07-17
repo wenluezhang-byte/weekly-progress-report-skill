@@ -122,7 +122,7 @@ node scripts/parse-excel.js "<xlsx文件路径>"
 
 **独立 .html 文件**（保存到本地 / 发给用户）：
 - 必须加完整外层结构：`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>...</title></head><body>` + 内容 div + `</body></html>`
-- 否则手机浏览器无法正确识别 UTF-8，中文显示乱码
+- 最外层内容 `<div>` 加 `contenteditable="true"` + `outline:none`，使浏览器中可直接编辑文字，改完复制粘贴到飞书/语雀
 
 **粘贴到富文本编辑器**（飞书 / 语雀 / Notion）：
 - 不输出 `<!DOCTYPE>` / `<html>` / `<head>` / `<body>`，直接从 `<div>` 容器开始
