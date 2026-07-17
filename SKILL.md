@@ -115,9 +115,17 @@ node scripts/parse-excel.js "<xlsx文件路径>"
 ### 8.1 强制规则
 
 1. **纯内联样式**：禁止 `<style>` / `@media` / class 选择器
-2. **不输出** `<!DOCTYPE>` / `<html>` / `<head>` / `<body>`，从 `<div>` 开始
-3. **单次完整输出**，禁止分段
-4. 粘贴到飞书/语雀/Notion 等富文本编辑器时样式不变形
+2. **单次完整输出**，禁止分段
+3. 粘贴到飞书/语雀/Notion 等富文本编辑器时样式不变形
+
+### 8.1.1 输出模式
+
+**独立 .html 文件**（保存到本地 / 发给用户）：
+- 必须加完整外层结构：`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>...</title></head><body>` + 内容 div + `</body></html>`
+- 否则手机浏览器无法正确识别 UTF-8，中文显示乱码
+
+**粘贴到富文本编辑器**（飞书 / 语雀 / Notion）：
+- 不输出 `<!DOCTYPE>` / `<html>` / `<head>` / `<body>`，直接从 `<div>` 容器开始
 
 ### 8.2 输出前自检
 
