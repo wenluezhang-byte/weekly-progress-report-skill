@@ -127,6 +127,16 @@ node scripts/parse-excel.js "<xlsx文件路径>"
 **粘贴到富文本编辑器**（飞书 / 语雀 / Notion）：
 - 不输出 `<!DOCTYPE>` / `<html>` / `<head>` / `<body>`，直接从 `<div>` 容器开始
 
+### 8.1.2 BPM 等强格式化编辑器兼容
+
+部分内部编辑器（如 BPM 文档/工单）会忽略 `max-width`，且 block 元素默认撑满父容器，导致周报被拉伸成全宽。粘贴到此类编辑器时，需在 HTML 代码里做以下加固：
+
+1. **最外层容器**：把 `max-width:1080px;margin:0 auto;` 改为 `display:inline-block;width:1080px;box-sizing:border-box;`
+2. **所有一级块级容器**（标题栏、简报、详情、每个业务模块大框）都加上 `width:1080px;box-sizing:border-box;`
+3. **外层加 table 兜底**：`<table width="1080" style="width:1080px;border-collapse:collapse;margin:0 auto;table-layout:fixed;" cellpadding="0" cellspacing="0"><tr><td style="width:1080px;min-width:1080px;">...</td></tr></table>`
+
+> 注意：BPM 兼容版只用于粘贴到 BPM 类编辑器；飞书/语雀/Notion 仍使用常规 `max-width` 版本。
+
 ### 8.2 输出前自检
 
 - ✅ 6 大业务模块全部出现

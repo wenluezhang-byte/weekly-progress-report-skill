@@ -6,6 +6,8 @@
 
 ## 完整模板结构
 
+### 通用版（飞书 / 语雀 / Notion）
+
 ```html
 <div style="max-width:1080px;margin:0 auto;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2d3d;line-height:1.7;background:#f4f7fb;padding:16px;">
 
@@ -101,6 +103,42 @@
 </div>
 ```
 
+### BPM 兼容版
+
+BPM 等内部编辑器会忽略 `max-width`，且 block 元素默认撑满父容器。粘贴到 BPM 时需使用以下结构：
+
+```html
+<table width="1080" style="width:1080px;border-collapse:collapse;margin:0 auto;table-layout:fixed;" cellpadding="0" cellspacing="0"><tr><td style="width:1080px;min-width:1080px;">
+
+  <div style="display:inline-block;width:1080px;box-sizing:border-box;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2d3d;line-height:1.7;background:#f4f7fb;padding:16px;">
+
+    <!-- ═══ 标题栏 ═══ -->
+    <div style="width:1080px;box-sizing:border-box;background:linear-gradient(135deg,#1e5fbf 0%,#3a7bd5 100%);color:#fff;border-radius:10px 10px 0 0;padding:36px 40px;">
+      <div style="font-size:28px;font-weight:600;letter-spacing:2px;margin-bottom:10px;">游戏产品组周重点事项同步</div>
+      <div style="font-size:14px;opacity:0.92;">
+        <span style="margin-right:28px;">● 截止日期：{cutoffDate}</span>
+        <span>● 本次跟进任务：{totalTasks} 个</span>
+      </div>
+    </div>
+
+    <!-- ═══ 一、重点事项简报 ═══ -->
+    <div style="width:1080px;box-sizing:border-box;background:#fff;border:1px solid #e3ebf6;border-top:none;padding:28px 40px;">
+      <!-- 简报内容同上 -->
+    </div>
+
+    <!-- ═══ 二、重点事项进度详情 ═══ -->
+    <div style="width:1080px;box-sizing:border-box;background:#fff;border:1px solid #e3ebf6;border-top:none;border-radius:0 0 10px 10px;padding:28px 40px;">
+      <!-- 业务模块大框也需要 width:1080px;box-sizing:border-box; -->
+      <div style="width:1080px;box-sizing:border-box;border:1.5px solid #b8d2ff;border-radius:10px;margin-bottom:18px;overflow:hidden;background:#fafcff;">
+        <!-- 模块内容同上 -->
+      </div>
+    </div>
+
+  </div>
+
+</td></tr></table>
+```
+
 ---
 
 ## 关键样式细节
@@ -113,6 +151,7 @@
 4. **推荐搜索是最后一个模块**，其大框不需要 `margin-bottom`
 5. 每个模块内的**最后一张任务卡片**去掉 `margin-bottom:10px`
 6. 简报文案的时间和影响关键词用 `<b>` 加粗
+7. **BPM 兼容版**：最外层容器一定要用 `display:inline-block;width:1080px;box-sizing:border-box;`，且标题栏、简报、详情、每个业务模块大框都要加 `width:1080px;box-sizing:border-box;`，否则编辑器会把周报拉伸成全宽
 
 ### 完整色板
 
