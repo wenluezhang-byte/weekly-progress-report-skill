@@ -291,6 +291,14 @@ BPM 等内部编辑器会忽略 `max-width`，且 block 元素默认撑满父容
 9. **文件编码**：必须 UTF-8（无 BOM），`<head>` 必须含 `<meta charset="UTF-8">`，否则浏览器打开中文乱码
 10. **`contenteditable`**：通用版加在最外层 `<div>`；BPM 版加在 `<table><td>` 内的最外层 `<div>`（不要加在 `<table>` 或 `<td>` 上）
 11. **模块大框必须 `width:100%`（不要设固定宽度）**：简报和详情 `<div>` 都有 `width:1080px; padding:20px 28px;`，内 padding 区只有 1024px。模块大框若也写 `width:1080px` 会比详情内 padding 区宽 56px（左右各 28px），导致模块头蓝条超出详情区、简报和详情右边缘对不齐。**模块大框只能写 `box-sizing:border-box; border:1.5px solid #b8d2ff; ...`，不写 width，让它自适应撑满父级内 padding 区**
+12. **行间距和 padding 必须保持宽松**（不要调窄）：
+    - 外层 `line-height:1.7`（不要用 1.5）
+    - 标题栏 `padding:36px 40px`；简报/详情 `padding:28px 40px`
+    - 简报段 `margin-bottom:18px`；badge 行 `margin-bottom:10px`
+    - 简报 `<li> padding:5px 0`（不要用 3px）
+    - 模块头 `padding:10px 18px`；模块内 `padding:14px 18px`
+    - 卡片头 `padding:9px 14px`；卡片体 `padding:10px 14px`
+    - 历史教训：曾把以上全部调窄过（1.5/20px 28px/14px/3px/9px 16px/12px 16px/7px 12px/8px 12px），用户反馈窄版不好看，调宽回去后确认保持原宽版规格，不再改动
 
 ### 完整色板
 
