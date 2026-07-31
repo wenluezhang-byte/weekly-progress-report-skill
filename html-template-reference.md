@@ -290,6 +290,7 @@ BPM 等内部编辑器会忽略 `max-width`，且 block 元素默认撑满父容
 8. **保存按钮位置**：保存按钮栏 + `<script>` 必须放在周报内容之后、`</body>` 之前；BPM 版放在 `</table>` 之后，不要放进 `<table>` 内部
 9. **文件编码**：必须 UTF-8（无 BOM），`<head>` 必须含 `<meta charset="UTF-8">`，否则浏览器打开中文乱码
 10. **`contenteditable`**：通用版加在最外层 `<div>`；BPM 版加在 `<table><td>` 内的最外层 `<div>`（不要加在 `<table>` 或 `<td>` 上）
+11. **模块大框必须 `width:100%`（不要设固定宽度）**：简报和详情 `<div>` 都有 `width:1080px; padding:20px 28px;`，内 padding 区只有 1024px。模块大框若也写 `width:1080px` 会比详情内 padding 区宽 56px（左右各 28px），导致模块头蓝条超出详情区、简报和详情右边缘对不齐。**模块大框只能写 `box-sizing:border-box; border:1.5px solid #b8d2ff; ...`，不写 width，让它自适应撑满父级内 padding 区**
 
 ### 完整色板
 
