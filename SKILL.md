@@ -123,6 +123,8 @@ node scripts/parse-excel.js "<xlsx文件路径>"
 **独立 .html 文件**（保存到本地 / 发给用户）：
 - 必须加完整外层结构：`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>...</title></head><body>` + 内容 div + `</body></html>`
 - 最外层内容 `<div>` 加 `contenteditable="true"` + `outline:none`，使浏览器中可直接编辑文字，改完复制粘贴到飞书/语雀
+- **必须内置保存按钮**（详见 §8.1.3），使本地编辑后可直接覆盖保存原文件，无需另存为
+- **文件编码必须为 UTF-8（无 BOM）**，且 `<head>` 内必须声明 `<meta charset="UTF-8">`，否则中文乱码
 
 **粘贴到富文本编辑器**（飞书 / 语雀 / Notion）：
 - 不输出 `<!DOCTYPE>` / `<html>` / `<head>` / `<body>`，直接从 `<div>` 容器开始
@@ -137,6 +139,80 @@ node scripts/parse-excel.js "<xlsx文件路径>"
 
 > 注意：BPM 兼容版只用于粘贴到 BPM 类编辑器；飞书/语雀/Notion 仍使用常规 `max-width` 版本。
 
+### 8.1.3 可编辑保存按钮（独立 .html 文件强制内置）
+
+独立 .html 文件场景下，用户需在浏览器中直接修改文字并**覆盖保存到原文件**。因此生成的 HTML 必须内置以下两块代码，放在 `</body>` 之前：
+
+**1）固定顶部保存按钮栏**（直接复制，`suggestedName` 按实际周报日期替换）：
+
+```html
+<div id="saveBar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(255,255,255,0.95);border-bottom:1px solid #d0d7e2;padding:8px 20px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(6px);">
+  <button id="saveBtn" style="background:linear-gradient(135deg,#1e5fbf 0%,#3a7bd5 100%);color:#fff;border:none;border-radius:6px;padding:8px 22px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity 0.2s;">💾 保存</button>
+  <span id="saveStatus" style="font-size:13px;color:#506478;"></span>
+  <span style="font-size:12px;color:#98a4b3;margin-left:auto;">点击内容可编辑，编辑后点击「保存」直接覆盖本地文件</span>
+</div>
+<div style="height:48px;"></div>
+```
+
+**2）保存脚本**（File System Access API，直接复制，无需修改）：
+
+```html
+<script>
+(function() {
+  const saveBtn = document.getElementById('saveBtn');
+  const statusEl = document.getElementById('saveStatus');
+  let fileHandle = null;
+
+  function showStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.style.color = isError ? '#c0392b' : '#27ae60';
+    setTimeout(() => { statusEl.textContent = ''; }, 3000);
+  }
+
+  async function saveFile() {
+    try {
+      saveBtn.textContent = '⏳ 保存中...';
+      saveBtn.style.opacity = '0.7';
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob(['\uFEFF' + fullHtml], { type: 'text/html;charset=utf-8' });
+      if (!fileHandle) {
+        fileHandle = await window.showSaveFilePicker({
+          suggestedName: '周报-游戏产品组-{date}.html',
+          types: [{ description: 'HTML 文件', accept: { 'text/html': ['.html'] } }]
+        });
+      }
+      const writable = await fileHandle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      showStatus('✅ 已保存');
+    } catch (err) {
+      if (err.name === 'AbortError' || (err.message && err.message.includes('user aborted'))) {
+        showStatus('已取消保存', false);
+      } else {
+        console.error('保存失败:', err);
+        showStatus('❌ 保存失败：' + err.message, true);
+      }
+    } finally {
+      saveBtn.textContent = '💾 保存';
+      saveBtn.style.opacity = '1';
+    }
+  }
+
+  saveBtn.addEventListener('click', saveFile);
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveFile(); }
+  });
+})();
+</script>
+```
+
+> 注意事项：
+> - 保存按钮栏和脚本必须放在周报内容 **之后**、`</body>` **之前**
+> - `{date}` 在生成时替换为实际截止日期（如 `7月23日`）
+> - 脚本会在保存时把整页 DOM 序列化为 HTML 写回文件；首次保存弹出文件选择器（浏览器安全限制），选定后再次保存直接覆盖
+> - 浏览器需支持 File System Access API（Chrome/Edge 86+）；不支持的浏览器点击保存会提示失败
+> - **BPM 兼容版**（§8.1.2）同样内置保存按钮——保存按钮栏放在 `<table>` 兜底结构之外，脚本放 `</body>` 前
+
 ### 8.2 输出前自检
 
 - ✅ 6 大业务模块全部出现
@@ -144,6 +220,8 @@ node scripts/parse-excel.js "<xlsx文件路径>"
 - ✅ 推荐搜索最后一个任务完整输出
 - ✅ 最外层 `</div></div>` 完整闭合
 - ✅ 任务计数正确
+- ✅ 独立 .html 文件：保存按钮栏 + 保存脚本已内置在 `</body>` 前
+- ✅ 文件编码为 UTF-8（无 BOM），`<head>` 含 `<meta charset="UTF-8">`
 
 ### 8.3 模板与色板
 

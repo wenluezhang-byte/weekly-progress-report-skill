@@ -8,8 +8,20 @@
 
 ### 通用版（飞书 / 语雀 / Notion）
 
+> 注意：以下为"独立 .html 文件"完整模板，已内置保存按钮。
+> 若仅用于粘贴到飞书/语雀/Notion，去掉 `<!DOCTYPE>` ~ `<body>` 外壳、保存按钮栏和 `<script>`，直接从 `<div>` 开始。
+
 ```html
-<div style="max-width:1080px;margin:0 auto;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2d3d;line-height:1.7;background:#f4f7fb;padding:16px;">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>游戏产品组周重点事项同步 - {cutoffDate}</title>
+</head>
+<body>
+
+<div style="max-width:1080px;margin:0 auto;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2d3d;line-height:1.7;background:#f4f7fb;padding:16px;" contenteditable="true" outline="none">
 
   <!-- ═══ 标题栏 ═══ -->
   <div style="background:linear-gradient(135deg,#1e5fbf 0%,#3a7bd5 100%);color:#fff;border-radius:10px 10px 0 0;padding:36px 40px;">
@@ -101,6 +113,62 @@
 
   </div>
 </div>
+
+<!-- ═══ 保存按钮栏（独立 .html 文件强制内置） ═══ -->
+<div id="saveBar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(255,255,255,0.95);border-bottom:1px solid #d0d7e2;padding:8px 20px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(6px);">
+  <button id="saveBtn" style="background:linear-gradient(135deg,#1e5fbf 0%,#3a7bd5 100%);color:#fff;border:none;border-radius:6px;padding:8px 22px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity 0.2s;">💾 保存</button>
+  <span id="saveStatus" style="font-size:13px;color:#506478;"></span>
+  <span style="font-size:12px;color:#98a4b3;margin-left:auto;">点击内容可编辑，编辑后点击「保存」直接覆盖本地文件</span>
+</div>
+<div style="height:48px;"></div>
+
+<script>
+(function() {
+  const saveBtn = document.getElementById('saveBtn');
+  const statusEl = document.getElementById('saveStatus');
+  let fileHandle = null;
+  function showStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.style.color = isError ? '#c0392b' : '#27ae60';
+    setTimeout(() => { statusEl.textContent = ''; }, 3000);
+  }
+  async function saveFile() {
+    try {
+      saveBtn.textContent = '⏳ 保存中...';
+      saveBtn.style.opacity = '0.7';
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob(['\uFEFF' + fullHtml], { type: 'text/html;charset=utf-8' });
+      if (!fileHandle) {
+        fileHandle = await window.showSaveFilePicker({
+          suggestedName: '周报-游戏产品组-{cutoffDate}.html',
+          types: [{ description: 'HTML 文件', accept: { 'text/html': ['.html'] } }]
+        });
+      }
+      const writable = await fileHandle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      showStatus('✅ 已保存');
+    } catch (err) {
+      if (err.name === 'AbortError' || (err.message && err.message.includes('user aborted'))) {
+        showStatus('已取消保存', false);
+      } else {
+        console.error('保存失败:', err);
+        showStatus('❌ 保存失败：' + err.message, true);
+      }
+    } finally {
+      saveBtn.textContent = '💾 保存';
+      saveBtn.style.opacity = '1';
+    }
+  }
+  saveBtn.addEventListener('click', saveFile);
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveFile(); }
+  });
+})();
+</script>
+
+</body>
+</html>
 ```
 
 ### BPM 兼容版
@@ -108,9 +176,18 @@
 BPM 等内部编辑器会忽略 `max-width`，且 block 元素默认撑满父容器。粘贴到 BPM 时需使用以下结构：
 
 ```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>游戏产品组周重点事项同步 - {cutoffDate}</title>
+</head>
+<body>
+
 <table width="1080" style="width:1080px;border-collapse:collapse;margin:0 auto;table-layout:fixed;" cellpadding="0" cellspacing="0"><tr><td style="width:1080px;min-width:1080px;">
 
-  <div style="display:inline-block;width:1080px;box-sizing:border-box;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2d3d;line-height:1.7;background:#f4f7fb;padding:16px;">
+  <div style="display:inline-block;width:1080px;box-sizing:border-box;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2d3d;line-height:1.7;background:#f4f7fb;padding:16px;" contenteditable="true" outline="none">
 
     <!-- ═══ 标题栏 ═══ -->
     <div style="width:1080px;box-sizing:border-box;background:linear-gradient(135deg,#1e5fbf 0%,#3a7bd5 100%);color:#fff;border-radius:10px 10px 0 0;padding:36px 40px;">
@@ -137,7 +214,65 @@ BPM 等内部编辑器会忽略 `max-width`，且 block 元素默认撑满父容
   </div>
 
 </td></tr></table>
+
+<!-- ═══ 保存按钮栏（独立 .html 文件强制内置，放在 table 兜底之外） ═══ -->
+<div id="saveBar" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(255,255,255,0.95);border-bottom:1px solid #d0d7e2;padding:8px 20px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(6px);">
+  <button id="saveBtn" style="background:linear-gradient(135deg,#1e5fbf 0%,#3a7bd5 100%);color:#fff;border:none;border-radius:6px;padding:8px 22px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity 0.2s;">💾 保存</button>
+  <span id="saveStatus" style="font-size:13px;color:#506478;"></span>
+  <span style="font-size:12px;color:#98a4b3;margin-left:auto;">点击内容可编辑，编辑后点击「保存」直接覆盖本地文件</span>
+</div>
+<div style="height:48px;"></div>
+
+<script>
+(function() {
+  const saveBtn = document.getElementById('saveBtn');
+  const statusEl = document.getElementById('saveStatus');
+  let fileHandle = null;
+  function showStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.style.color = isError ? '#c0392b' : '#27ae60';
+    setTimeout(() => { statusEl.textContent = ''; }, 3000);
+  }
+  async function saveFile() {
+    try {
+      saveBtn.textContent = '⏳ 保存中...';
+      saveBtn.style.opacity = '0.7';
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob(['\uFEFF' + fullHtml], { type: 'text/html;charset=utf-8' });
+      if (!fileHandle) {
+        fileHandle = await window.showSaveFilePicker({
+          suggestedName: '周报-游戏产品组-{cutoffDate}.html',
+          types: [{ description: 'HTML 文件', accept: { 'text/html': ['.html'] } }]
+        });
+      }
+      const writable = await fileHandle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      showStatus('✅ 已保存');
+    } catch (err) {
+      if (err.name === 'AbortError' || (err.message && err.message.includes('user aborted'))) {
+        showStatus('已取消保存', false);
+      } else {
+        console.error('保存失败:', err);
+        showStatus('❌ 保存失败：' + err.message, true);
+      }
+    } finally {
+      saveBtn.textContent = '💾 保存';
+      saveBtn.style.opacity = '1';
+    }
+  }
+  saveBtn.addEventListener('click', saveFile);
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveFile(); }
+  });
+})();
+</script>
+
+</body>
+</html>
 ```
+
+> 注意：BPM 兼容版也内置保存按钮。保存按钮栏放在 `</table>` 之后、`</body>` 之前，不参与 BPM 粘贴区域（粘贴到 BPM 时只需复制 `<table>...</table>` 内部即可）。
 
 ---
 
@@ -152,6 +287,9 @@ BPM 等内部编辑器会忽略 `max-width`，且 block 元素默认撑满父容
 5. 每个模块内的**最后一张任务卡片**去掉 `margin-bottom:10px`
 6. 简报文案的时间和影响关键词用 `<b>` 加粗
 7. **BPM 兼容版**：最外层容器一定要用 `display:inline-block;width:1080px;box-sizing:border-box;`，且标题栏、简报、详情、每个业务模块大框都要加 `width:1080px;box-sizing:border-box;`，否则编辑器会把周报拉伸成全宽
+8. **保存按钮位置**：保存按钮栏 + `<script>` 必须放在周报内容之后、`</body>` 之前；BPM 版放在 `</table>` 之后，不要放进 `<table>` 内部
+9. **文件编码**：必须 UTF-8（无 BOM），`<head>` 必须含 `<meta charset="UTF-8">`，否则浏览器打开中文乱码
+10. **`contenteditable`**：通用版加在最外层 `<div>`；BPM 版加在 `<table><td>` 内的最外层 `<div>`（不要加在 `<table>` 或 `<td>` 上）
 
 ### 完整色板
 
